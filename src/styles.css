@@ -93,6 +93,12 @@ section.view.on{display:block}
 .dgrid{display:grid;gap:14px}.dgrp{display:grid;gap:6px}.dgh{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut,#9aa0aa)}.chip .n{opacity:.6;font-size:13px;margin-left:6px}
 .dpick>summary{list-style:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:48px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);cursor:pointer}.dpick>summary::-webkit-details-marker{display:none}.dpick .dl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}.dpick summary .n{color:var(--mut);font-size:14px}.dpick .dc{margin-left:auto;font-weight:600;color:var(--red)}.dpick .dc::after{content:' ▾'}.dpick[open] .dc::after{content:' ▴'}.dpick[open]>summary{margin-bottom:14px}
 .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* flashcard deck progress: green fill grows with cards marked "Got it" */
+.chip.dk{--p:0%;--fill:color-mix(in srgb,var(--ok) 30%,var(--bg));background:linear-gradient(90deg,var(--fill) var(--p),var(--bg) var(--p))}
+.chip.dk.full{border-color:var(--ok)}
+.chip.dk.on{--fill:var(--ok);background:linear-gradient(90deg,var(--fill) var(--p),var(--ink) var(--p));color:var(--bg);border-color:var(--ink)}
+.chip.dk.full .n{opacity:1;color:var(--ok);font-weight:700}.chip.dk.on .n{color:inherit}
+.dpick .dbar{width:64px;height:6px;border-radius:99px;background:var(--line);overflow:hidden}.dpick .dbar i{display:block;height:100%;background:var(--ok);border-radius:99px}
 table{border-collapse:collapse;width:100%}
 th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:14px;color:var(--mut);font-weight:600}

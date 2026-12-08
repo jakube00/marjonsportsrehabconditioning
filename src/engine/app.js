@@ -155,12 +155,17 @@ rsec03:[['Foundations',['Physiological systems','Postural assessment','Effects']
 const FS={deck:'All',q:[],back:false,got:0};
 const fid=f=>hid('fc'+(f[3]||'')+f[1]);
 const buildDeck=()=>{FS.q=shuf(FC.filter(f=>fin(f)&&(FS.deck==='All'||fdeck(f)===FS.deck))).sort((a,b)=>(S.known[fid(a)]?1:0)-(S.known[fid(b)]?1:0));FS.back=false;FS.got=0;
-  const all=FC.filter(fin),cnt=d=>d==='All'?all.length:all.filter(f=>fdeck(f)===d).length;
-  const chip=d=>`<button type="button" class="chip${FS.deck===d?' on':''}" data-d="${d}">${d}<span class="n">${cnt(d)}</span></button>`;
+  renderDeckChips();showF()};
+/* deck chips show "known/total" and fill green as cards are marked "Got it" */
+const renderDeckChips=()=>{const box=$('#deckChips'),wasOpen=!!box.querySelector('details[open]');
+  const all=FC.filter(fin),inD=d=>d==='All'?all:all.filter(f=>fdeck(f)===d);
+  const prog=d=>{const l=inD(d),k=l.filter(f=>S.known[fid(f)]).length;return {k,t:l.length,p:l.length?Math.round(k/l.length*100):0}};
+  const chip=d=>{const {k,t,p}=prog(d),done=t&&k===t;return `<button type="button" class="chip dk${FS.deck===d?' on':''}${done?' full':''}" data-d="${d}" style="--p:${p}%" aria-label="${d}: ${k} of ${t} known">${d}<span class="n">${done?'✓ ':''}${k}/${t}</span></button>`};
   const have=decks().slice(1),used=new Set();
   const groups=(DECKGROUPS[S.mod]||[]).map(([h,ds])=>{const list=ds.filter(d=>have.includes(d));list.forEach(d=>used.add(d));return [h,list]}).filter(g=>g[1].length);
   const rest=have.filter(d=>!used.has(d));if(rest.length)groups.push(['Other',rest]);
-  $('#deckChips').innerHTML=`<details class="dpick"><summary><span class="dl">Deck</span><b>${FS.deck==='All'?'All cards':FS.deck}</b><span class="n">${cnt(FS.deck)}</span><span class="dc">Choose deck</span></summary><div class="dgrid"><div class="chips">${chip('All')}</div>`+groups.map(([h,ds])=>`<div class="dgrp"><div class="dgh">${h}</div><div class="chips">${ds.map(chip).join('')}</div></div>`).join('')+`</div></details>`;showF()};
+  const cur=prog(FS.deck);
+  box.innerHTML=`<details class="dpick"${wasOpen?' open':''}><summary><span class="dl">Deck</span><b>${FS.deck==='All'?'All cards':FS.deck}</b><span class="n">${cur.k}/${cur.t} known</span><span class="dbar" aria-hidden="true"><i style="width:${cur.p}%"></i></span><span class="dc">Choose deck</span></summary><div class="dgrid"><div class="chips">${chip('All')}</div>`+groups.map(([h,ds])=>`<div class="dgrp"><div class="dgh">${h}</div><div class="chips">${ds.map(chip).join('')}</div></div>`).join('')+`</div></details>`};
 const showF=()=>{const f=FS.q[0];const tot=FC.filter(x=>fin(x)&&(FS.deck==='All'||fdeck(x)===FS.deck));const kn=tot.filter(x=>S.known[fid(x)]).length;
   $('#fcount').textContent=`${kn} of ${tot.length} known · ${FS.q.length} left this round`;
   const el=$('#flash');el.classList.toggle('back',FS.back);
@@ -168,8 +173,8 @@ const showF=()=>{const f=FS.q[0];const tot=FC.filter(x=>fin(x)&&(FS.deck==='All'
   el.innerHTML=FS.back?`<div><div class="mut sm">${f[1]}</div><div class="bk" style="margin-top:8px">${f[2]}</div></div>`:`<div><div class="mut sm">${fdeck(f)}</div><div class="f" style="margin-top:6px">${f[1]}</div><div class="mut sm" style="margin-top:14px">Tap to reveal</div></div>`};
 const flip=()=>{if(!FS.q.length)return;FS.back=!FS.back;showF()};
 $('#flash').addEventListener('click',flip);
-$('#fGot').addEventListener('click',()=>{const f=FS.q.shift();if(f){S.known[fid(f)]=1;save()}FS.back=false;showF()});
-$('#fLearn').addEventListener('click',()=>{const f=FS.q.shift();if(f){delete S.known[fid(f)];save();FS.q.splice(Math.min(3,FS.q.length),0,f)}FS.back=false;showF()});
+$('#fGot').addEventListener('click',()=>{const f=FS.q.shift();if(f){S.known[fid(f)]=1;save()}FS.back=false;renderDeckChips();showF()});
+$('#fLearn').addEventListener('click',()=>{const f=FS.q.shift();if(f){delete S.known[fid(f)];save();FS.q.splice(Math.min(3,FS.q.length),0,f)}FS.back=false;renderDeckChips();showF()});
 $('#fShuf').addEventListener('click',buildDeck);
 $('#deckChips').addEventListener('click',e=>{const c=e.target.closest('[data-d]');if(c){FS.deck=c.dataset.d;buildDeck()}});
 
